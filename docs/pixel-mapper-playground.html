@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>imgascii · mapPixelToAscii Playground</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased p-4 sm:p-8">
+  <main class="max-w-2xl mx-auto space-y-4">
+    <header class="border-b border-neutral-200 dark:border-neutral-800 pb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <div>
+        <p class="text-xs font-mono uppercase tracking-widest text-neutral-500">imgascii · src/AsciiConverter.js</p>
+        <h1 class="text-lg font-semibold">mapPixelToAscii() Interactive Playground</h1>
+      </div>
+      <span id="rgbReadout" class="text-xs font-mono tabular-nums text-neutral-600 dark:text-neutral-400">RGB(0, 255, 0)</span>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 text-xs">
+      <label class="flex items-center justify-between gap-2">
+        <span class="font-medium text-neutral-600 dark:text-neutral-300">Sample Pixel</span>
+        <input id="colorPicker" type="color" value="#00ff00" class="h-7 w-14 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent cursor-pointer" />
+      </label>
+
+      <label class="flex items-center justify-between gap-2">
+        <span class="font-medium text-neutral-600 dark:text-neutral-300">Invert Colors</span>
+        <input id="invertToggle" type="checkbox" class="h-4 w-4 accent-orange-600 cursor-pointer" />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="flex justify-between font-medium text-neutral-600 dark:text-neutral-300">
+          <span>Contrast</span>
+          <span id="contrastVal" class="font-mono tabular-nums">1.0x</span>
+        </span>
+        <input id="contrastSlider" type="range" min="0.1" max="3.0" step="0.1" value="1.0" class="accent-orange-600 w-full cursor-pointer" />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium text-neutral-600 dark:text-neutral-300">Character Ramp</span>
+        <input id="rampInput" type="text" value=" .:-=+*#%@" class="font-mono text-xs px-2 py-1 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950" />
+      </label>
+    </section>
+
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+      <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-2.5">
+        <div class="text-neutral-500">1. Luminance</div>
+        <div id="stepLum" class="font-mono font-semibold tabular-nums mt-0.5">0.5870</div>
+      </div>
+      <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-2.5">
+        <div class="text-neutral-500">2. Contrast + Clamp</div>
+        <div id="stepContrast" class="font-mono font-semibold tabular-nums mt-0.5">0.5870</div>
+      </div>
+      <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-2.5">
+        <div class="text-neutral-500">3. Ramp Index</div>
+        <div id="stepIndex" class="font-mono font-semibold tabular-nums mt-0.5">5 / 9</div>
+      </div>
+      <div class="bg-orange-50 dark:bg-orange-950/30 border border-orange-300 dark:border-orange-800 rounded-lg p-2.5">
+        <div class="text-orange-700 dark:text-orange-300">4. Output Char</div>
+        <div id="stepChar" class="font-mono font-bold text-base mt-0.5">"*"</div>
+      </div>
+    </section>
+
+    <section class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 space-y-2">
+      <div class="flex items-center justify-between text-xs text-neutral-500">
+        <span>16-Step Grayscale Gradient Mapping</span>
+        <span class="font-mono">0% → 100%</span>
+      </div>
+      <div id="gradientStrip" class="grid grid-cols-16 gap-1 font-mono text-xs text-center"></div>
+    </section>
+  </main>
+
+  <script>
+    const colorPicker = document.getElementById('colorPicker');
+    const contrastSlider = document.getElementById('contrastSlider');
+    const invertToggle = document.getElementById('invertToggle');
+    const rampInput = document.getElementById('rampInput');
+
+    const rgbReadout = document.getElementById('rgbReadout');
+    const contrastVal = document.getElementById('contrastVal');
+    const stepLum = document.getElementById('stepLum');
+    const stepContrast = document.getElementById('stepContrast');
+    const stepIndex = document.getElementById('stepIndex');
+    const stepChar = document.getElementById('stepChar');
+    const gradientStrip = document.getElementById('gradientStrip');
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function mapPixel(r, g, b, rampArray, contrast, invertColors) {
+      const rawLum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      let lum = (rawLum - 0.5) * contrast + 0.5;
+      lum = Math.max(0, Math.min(1, lum));
+      const contrasted = lum;
+      if (invertColors) lum = 1 - lum;
+      const idx = Math.floor(lum * (rampArray.length - 1));
+      return { rawLum, contrasted, finalLum: lum, idx, ch: rampArray[idx] ?? ' ' };
+    }
+
+    function update() {
+      const { r, g, b } = hexToRgb(colorPicker.value);
+      const contrast = parseFloat(contrastSlider.value);
+      const invert = invertToggle.checked;
+      const rampStr = rampInput.value.length > 0 ? rampInput.value : ' ';
+      const rampArray = rampStr.split('');
+
+      rgbReadout.textContent = `RGB(${r}, ${g}, ${b})`;
+      contrastVal.textContent = `${contrast.toFixed(1)}x`;
+
+      const res = mapPixel(r, g, b, rampArray, contrast, invert);
+      stepLum.textContent = res.rawLum.toFixed(4);
+      stepContrast.textContent = res.contrasted.toFixed(4);
+      stepIndex.textContent = `${res.idx} / ${rampArray.length - 1}`;
+      stepChar.textContent = JSON.stringify(res.ch);
+
+      gradientStrip.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const v = Math.round((i / 15) * 255);
+        const cell = mapPixel(v, v, v, rampArray, contrast, invert);
+        const div = document.createElement('div');
+        div.className = 'rounded border border-neutral-200 dark:border-neutral-800 py-1.5 flex flex-col items-center gap-0.5';
+        div.style.backgroundColor = `rgb(${v},${v},${v})`;
+        div.style.color = v > 128 ? '#111111' : '#f5f5f5';
+        div.textContent = cell.ch === ' ' ? '\u00A0' : cell.ch;
+        div.title = `gray(${v}) -> ${JSON.stringify(cell.ch)}`;
+        gradientStrip.appendChild(div);
+      }
+    }
+
+    [colorPicker, contrastSlider, invertToggle, rampInput].forEach(el => {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    update();
+  </script>
+</body>
+</html>

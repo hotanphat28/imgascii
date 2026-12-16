@@ -43,3 +43,10 @@ The testing infrastructure utilizes `vitest`, `jsdom`, and `React Testing Librar
 - `src/components/Sidebar.jsx`: Contains the UI controls (upload, resolution, contrast, colors, and export buttons).
 - `src/App.jsx`: The layout wrapper and the `AsciiPreview` component, which renders the resulting ASCII string inside a scalable `<pre>` tag.
 - `src/useStore.js`: The Zustand store maintaining the global state (uploaded image URL, settings, colors, and the generated ASCII text).
+
+## Visual Documentation (`docs/`)
+
+- `docs/architecture.html`: Client-side architecture diagram showing `Sidebar`, `useStore`, `AsciiPreview`, `AsciiConverter`, and local `.txt`/`.png` exports.
+- `docs/conversion-pipeline.html`: 5-step image-to-ASCII conversion pipeline diagram.
+- `docs/sequence.html`: Runtime sequence diagram covering upload, conversion, and export flows.
+- `docs/pixel-mapper-playground.html`: Interactive HTML playground for testing `mapPixelToAscii()` luminance, contrast, invert, and character ramp mapping.

@@ -37,5 +37,11 @@ imgascii - Turn any image into beautiful ASCII art instantly. Upload, convert, a
 ## Documentation
 
 For more information about the project's architecture, design decisions, and release history, please refer to:
-- [CONTEXT.md](./CONTEXT.md) - Architectural decisions and technical overview.
+- [docs/CONTEXT.md](./docs/CONTEXT.md) - Architectural decisions and technical overview.
+- [docs/architecture.html](./docs/architecture.html) - Client-side architecture diagram.
+- [docs/conversion-pipeline.html](./docs/conversion-pipeline.html) - 5-step image-to-ASCII conversion pipeline diagram.
+- [docs/sequence.html](./docs/sequence.html) - Runtime sequence diagram (upload, conversion, and export flows).
+- [docs/pixel-mapper-playground.html](./docs/pixel-mapper-playground.html) - Interactive `mapPixelToAscii` luminance & ramp playground.
 - [CHANGELOG.md](./CHANGELOG.md) - Version history and notable changes.
+
+> Tip: The HTML diagrams and interactive playground in `docs/` are self-contained and can be opened directly in any modern browser.

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>imgascii Client-Side Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · imgascii</p>
+    <h1>Client-Side Browser Architecture</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="imgascii-architecture-title imgascii-architecture-desc">
+        <title id="imgascii-architecture-title">imgascii Client-Side Architecture</title>
+        <desc id="imgascii-architecture-desc">Client-side browser architecture showing Sidebar controls, Zustand store, AsciiPreview, core Canvas 2D AsciiConverter, and local TXT and PNG exports.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Zones (drawn before arrows and nodes) -->
+        <rect x="32" y="72" width="680" height="336" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="48" y="76" width="108" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="102" y="85" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BROWSER CLIENT</text>
+
+        <rect x="748" y="72" width="180" height="336" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="764" y="76" width="100" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="814" y="85" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">LOCAL EXPORTS</text>
+
+        <!-- Arrows (drawn before nodes) -->
+        <!-- 1. User Image -> Sidebar -->
+        <line x1="204" y1="164" x2="276" y2="164" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="218" y="144" width="44" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="240" y="153" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UPLOAD</text>
+
+        <!-- 2. Sidebar -> Zustand Store -->
+        <line x1="452" y1="164" x2="524" y2="164" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="466" y="144" width="44" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="488" y="153" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UPDATE</text>
+
+        <!-- 3. Zustand Store -> AsciiPreview -->
+        <line x1="608" y1="204" x2="608" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="618" y="242" width="40" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="638" y="251" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">STATE</text>
+
+        <!-- 4. AsciiPreview -> AsciiConverter (focal) -->
+        <line x1="524" y1="316" x2="452" y2="316" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="464" y="296" width="48" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="488" y="305" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CONVERT</text>
+
+        <!-- 5. AsciiConverter -> AsciiPreview (async return) -->
+        <line x1="452" y1="348" x2="524" y2="348" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="468" y="356" width="40" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="488" y="365" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ASCII</text>
+
+        <!-- 6. Zustand Store -> Text File -->
+        <line x1="692" y1="152" x2="768" y2="152" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="714" y="132" width="32" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="730" y="141" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TXT</text>
+
+        <!-- 7. Zustand Store -> PNG Image (orthogonal elbow) -->
+        <path d="M 692,180 H 720 Q 728,180 728,188 V 324 Q 728,332 736,332 H 768" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="736" y="248" width="28" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="750" y="257" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PNG</text>
+
+        <!-- Nodes -->
+        <!-- User Image -->
+        <rect x="52" y="124" width="152" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="52" y="124" width="152" height="80" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="60" y="130" width="38" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+        <text x="79" y="139" fill="rgba(79,93,117,0.85)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+        <text x="128" y="166" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">User Image</text>
+        <text x="128" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">file · ObjectURL</text>
+
+        <!-- Sidebar -->
+        <rect x="276" y="124" width="176" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="276" y="124" width="176" height="80" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
+        <rect x="284" y="130" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="296" y="139" fill="rgba(45,49,66,0.85)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="364" y="166" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Sidebar</text>
+        <text x="364" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Sidebar.jsx · controls</text>
+
+        <!-- Zustand Store -->
+        <rect x="524" y="124" width="168" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="524" y="124" width="168" height="80" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1"/>
+        <rect x="532" y="130" width="38" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="551" y="139" fill="rgba(45,49,66,0.85)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+        <text x="608" y="166" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Zustand Store</text>
+        <text x="608" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">useStore.js · state</text>
+
+        <!-- AsciiConverter (FOCAL) -->
+        <rect x="276" y="292" width="176" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="276" y="292" width="176" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <rect x="284" y="298" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.45)" stroke-width="0.8"/>
+        <text x="300" y="307" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CORE</text>
+        <text x="364" y="334" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AsciiConverter</text>
+        <text x="364" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Canvas 2D · mapPixel</text>
+
+        <!-- AsciiPreview -->
+        <rect x="524" y="292" width="168" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="524" y="292" width="168" height="80" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
+        <rect x="532" y="298" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="548" y="307" fill="rgba(45,49,66,0.85)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">VIEW</text>
+        <text x="608" y="334" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AsciiPreview</text>
+        <text x="608" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">App.jsx · &lt;pre&gt;</text>
+
+        <!-- Text File -->
+        <rect x="768" y="124" width="140" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="768" y="124" width="140" height="80" rx="6" fill="#ececec" stroke="#2e5aa8" stroke-width="1"/>
+        <rect x="776" y="130" width="44" height="12" rx="2" fill="transparent" stroke="rgba(46,90,168,0.40)" stroke-width="0.8"/>
+        <text x="798" y="139" fill="#2e5aa8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXPORT</text>
+        <text x="838" y="166" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Text File</text>
+        <text x="838" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Blob · .txt</text>
+
+        <!-- PNG Image -->
+        <rect x="768" y="292" width="140" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="768" y="292" width="140" height="80" rx="6" fill="#ececec" stroke="#2e5aa8" stroke-width="1"/>
+        <rect x="776" y="298" width="44" height="12" rx="2" fill="transparent" stroke="rgba(46,90,168,0.40)" stroke-width="0.8"/>
+        <text x="798" y="307" fill="#2e5aa8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXPORT</text>
+        <text x="838" y="334" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PNG Image</text>
+        <text x="838" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Canvas · .png</text>
+
+        <!-- Legend Strip -->
+        <line x1="32" y1="508" x2="928" y2="508" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <text x="32" y="528" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="32" y="544" width="14" height="14" rx="3" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="54" y="555" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Focal conversion engine</text>
+
+        <line x1="212" y1="551" x2="240" y2="551" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="248" y="555" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Internal UI / state flow</text>
+
+        <line x1="408" y1="551" x2="436" y2="551" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="444" y="555" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Async ASCII result</text>
+
+        <line x1="584" y1="551" x2="612" y2="551" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="620" y="555" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Client-side file export</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

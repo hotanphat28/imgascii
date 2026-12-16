@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-16
+
+### Added
+- **Architecture & Flow Diagrams (`docs/`)**: Added self-contained HTML/SVG editorial diagrams — `docs/architecture.html` (client-side architecture), `docs/conversion-pipeline.html` (5-step conversion pipeline), and `docs/sequence.html` (runtime upload, conversion, and export sequence).
+- **Interactive Playground**: Added `docs/pixel-mapper-playground.html` to interactively explore `mapPixelToAscii()` luminance, contrast, invert, and character ramp behavior.
+
+### Changed
+- **Documentation Structure**: Moved `CONTEXT.md` to `docs/CONTEXT.md` and updated references in `AGENTS.md` and `README.md`.
+
+### Removed
+- **Unused Template Leftovers**: Removed unused `src/App.css` and `public/icons.svg` left over from the Vite starter template.
+
 ## [1.1.1] - 2026-12-01
 
 ### Changed
